@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classified Abstract - FAC76 Report Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        
+        /* --- START: Login Page Styles --- */
+        #login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=2070&auto=format&fit=crop'); /* Forest scene from Unsplash */
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-box h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .login-box .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .login-box label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .login-box button:hover {
+            background-color: #218838;
+        }
+        .login-box a {
+            display: block;
+            margin-top: 20px;
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .login-box a:hover {
+            text-decoration: underline;
+        }
+        /* --- END: Login Page Styles --- */
+
+        /* --- START: New Toolbar Styles --- */
+        .toolbar-container {
+            background-color: #2c3e50;
+            padding: 10px;
+            color: #ecf0f1;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border: 1px solid #34495e;
+            flex-wrap: wrap;
+        }
+        
+        .toolbar-group.full-width {
+            flex-grow: 1;
+        }
+
+        .toolbar-group label {
+            font-weight: bold;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .toolbar-group input[type="text"], 
+        .toolbar-group input[type="number"], 
+        .toolbar-group select {
+            background-color: #34495e;
+            color: #ecf0f1;
+            border: 1px solid #4a627a;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 14px;
+        }
+        
+        .toolbar-group input[type="file"] {
+            display: none; /* Hide default file input */
+        }
+        
+        .toolbar-group input::placeholder {
+            color: #bdc3c7;
+        }
+        
+        .toolbar-group select option {
+            background-color: #34495e;
+            color: #ecf0f1;
+        }
+
+        .toolbar-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .toolbar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-success { background-color: #2ecc71; }
+        .btn-success:hover { background-color: #27ae60; }
+
+        .btn-warning { background-color: #f39c12; }
+        .btn-warning:hover { background-color: #e67e22; }
+        
+        .btn-info { background-color: #1abc9c; }
+        .btn-info:hover { background-color: #16a085; }
+        
+        .btn-danger { background-color: #e74c3c; }
+        .btn-danger:hover { background-color: #c0392b; }
+        
+        .btn-secondary { background-color: #95a5a6; }
+        .btn-secondary:hover { background-color: #7f8c8d; }
+
+        .btn-special { background-color: #9b59b6; }
+        .btn-special:hover { background-color: #8e44ad; }
+        
+        .btn-logout { background-color: #f1c40f; color: #2c3e50; }
+        .btn-logout:hover { background-color: #f39c12; }
+
+        .toolbar-btn span {
+            font-size: 1.1em;
+        }
+        /* --- END: New Toolbar Styles --- */
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .controls { /* Hiding old controls, replaced by toolbar */
+            display: none;
+        }
+        
+        #report-output {
+            margin-top: 20px;
+        }
+        .report-wrapper:last-of-type, .fac63-wrapper:last-of-type {
+            page-break-after: avoid;
+        }
+        .main-report-header {
+            text-align: center; margin-bottom: 15px;
+        }
+        .main-report-header h2, .main-report-header h3 {
+            margin: 5px 0; font-weight: bold;
+        }
+        table {
+            width: 100%; border-collapse: collapse; margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top;
+        }
+        th {
+            background-color: #f2f2f2; font-weight: bold;
+        }
+        td.amount, th.amount {
+            text-align: right;
+        }
+        tfoot td {
+            font-weight: bold;
+        }
+        .grand-total {
+            margin-top: 30px; padding-top: 15px; border-top: 2px solid #333; page-break-before: avoid;
+        }
+        .grand-total h3 { margin: 0; }
+        .grand-total p { margin: 5px 0 0; }
+        #status-message { margin-top: 10px; font-weight: bold; padding: 0 20px;}
+        #error-message { color: red; font-weight: bold; }
+
+        .abstract-section {
+            margin-top: 40px; page-break-before: auto; display: flex; justify-content: center;
+        }
+        .abstract-table { width: 60%; }
+        .abstract-table h3 { text-align: center; margin-bottom: 10px; font-weight: bold; }
+        
+        .signature-container {
+            margin-top: 80px; display: flex; justify-content: space-between; align-items: flex-start; page-break-inside: avoid;
+        }
+        .acf-signature, .rfo-signature {
+            font-weight: bold; width: 48%;
+        }
+        .acf-signature p, .rfo-signature p { margin: 5px 0; }
+        .acf-signature { text-align: left; }
+        .rfo-signature { text-align: right; }
+
+        .contract-certificate-wrapper, .work-abstract-wrapper, .fac63-wrapper {
+            page-break-before: always;
+        }
+        
+        .work-abstract-wrapper .wa-header { text-align: center; font-weight: bold; font-size: 1.1em; }
+        .work-abstract-wrapper .wa-table { border: 2px solid black; }
+        .work-abstract-wrapper .wa-table th, .work-abstract-wrapper .wa-table td { border: 1px solid black; padding: 5px; }
+        .work-abstract-wrapper .wa-table .group-header td { font-weight: bold; padding: 8px; }
+        .work-abstract-wrapper .wa-table .sub-total td, .work-abstract-wrapper .wa-table .grand-total td { font-weight: bold; background-color: #f2f2f2; }
+        .work-abstract-wrapper .wa-footer { margin-top: 20px; }
+        .work-abstract-wrapper .wa-footer p { margin: 10px 0; }
+        .work-abstract-wrapper .wa-signatures { margin-top: 60px; display: flex; justify-content: space-between; font-weight: bold; }
+
+        .fac85-wrapper { page-break-before: always; }
+        .fac85-header { display: flex; justify-content: space-between; }
+        .fac85-title { text-align: center; font-weight: bold; margin: 10px 0; }
+        .fac85-details { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .fac85-body p { margin: 10px 0; line-height: 1.6; }
+        .fac85-signatures { margin-top: 20px; display: flex; justify-content: space-between; }
+        .fac85-memo-table { border: 2px solid black; margin-top: 15px; }
+        .fac85-memo-table td { border: 1px solid black; padding: 5px; }
+        
+        .fac63-wrapper { padding: 10px; font-size: 12px; }
+        .fac63-header { text-align: center; font-weight: bold; }
+        .fac63-header h4, .fac63-header p { margin: 4px 0; }
+        .fac63-details-grid { display: flex; justify-content: space-between; margin-top: 20px; }
+        .fac63-details-grid div { width: 48%; }
+        .fac63-details-grid table { width: 100%; border-collapse: collapse; }
+        .fac63-details-grid td { padding: 3px; }
+        .fac63-details-grid .label { font-weight: normal; }
+        .fac63-details-grid .value { font-weight: bold; }
+        .fac63-main-table { width: 100%; border: 2px solid black; border-collapse: collapse; margin-top: 15px; }
+        .fac63-main-table th, .fac63-main-table td { border: 1px solid black; padding: 5px; vertical-align: middle; }
+        .fac63-main-table .particulars-cell { line-height: 1.5; }
+        .fac63-footer-text { margin-top: 20px; line-height: 1.6; }
+        .fac63-signatures { display: flex; justify-content: space-between; margin-top: 60px; font-weight: bold; }
+
+        #dynamic-fields-container {
+            width: 100%; margin-top: 15px; padding: 10px; border: 1px dashed #ccc; border-radius: 4px;
+        }
+        .dynamic-field-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+        .dynamic-field-row label { font-weight: bold; white-space: nowrap; }
+        .dynamic-field-row input, .dynamic-field-row select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .dynamic-field-row input[readonly] { background-color: #e9ecef; }
+
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 800px; border-radius: 8px; }
+        .modal-close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .modal-close-btn:hover, .modal-close-btn:focus { color: black; }
+        .modal-form { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-bottom: 20px; align-items: center;}
+        .modal-form input, .modal-form button { width: 100%; padding: 8px; box-sizing: border-box; }
+        .modal-list ul { list-style-type: none; padding: 0; max-height: 300px; overflow-y: auto; }
+        .modal-list li { padding: 10px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .modal-list li:last-child { border-bottom: none; }
+        .modal-list .delete-btn { background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-left: 10px; }
+        .modal-list .view-btn { background-color: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-left: auto; }
+        .payee-entry-container { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #ccc; }
+        .payee-entry-container:last-child { border-bottom: none; }
+        .modal-footer-buttons { text-align: center; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px;}
+        .modal-footer-buttons button { margin: 0 10px; padding: 10px 20px; }
+        .modal-io-controls { display: flex; gap: 10px; margin: 15px 0; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .modal-io-controls button { background-color: #6c757d; }
+        .modal-io-controls button:hover { background-color: #5a6268; }
+
+        .cashbook-filter-controls {
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+            padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-top: 20px;
+        }
+        .cashbook-filter-controls label { font-weight: bold; }
+        .cashbook-filter-controls select, .cashbook-filter-controls input, .cashbook-filter-controls button { padding: 8px; }
+
+        @page { size: letter; margin: 0.75in; }
+        @media print {
+            body { margin: 0; background-color: white; font-size: 10px; }
+            .container { box-shadow: none; padding: 15px; border: 2px solid black; }
+            .controls, #status-message, #dynamic-fields-container, .modal-overlay, #login-container, .toolbar-container { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Login and Password Change UI -->
+<div id="login-container">
+    <div class="login-box">
+        <h2>Report Generator Login</h2>
+        <p id="login-error" style="color: red; text-align: center; min-height: 1em;"></p>
+        <form id="login-form">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+        <a href="#" id="change-password-link">Change Password</a>
+    </div>
+</div>
+
+<div id="change-password-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+        <span class="modal-close-btn">×</span>
+        <h2>Change Password</h2>
+        <p id="change-password-message" style="text-align: center; font-weight: bold; min-height: 1em;"></p>
+        <form id="change-password-form" class="modal-form" style="grid-template-columns: 1fr 2fr;">
+            <label for="current-password">Current Password:</label>
+            <input type="password" id="current-password" required>
+
+            <label for="new-password">New Password:</label>
+            <input type="password" id="new-password" required>
+
+            <label for="confirm-new-password">Confirm New Password:</label>
+            <input type="password" id="confirm-new-password" required>
+
+            <label></label>
+            <button type="submit" style="background-color: #007bff; color: white; border: none;">Update Password</button>
+        </form>
+    </div>
+</div>
+<!-- End Login UI -->
+
+
+<!-- Main Application Container (Initially Hidden) -->
+<div id="app-container" style="display: none;">
+    
+    <!-- ================================================================= -->
+    <!-- START: NEW DYNAMIC NAVIGATION TOOLBAR -->
+    <!-- ================================================================= -->
+    <div class="toolbar-container">
+        
+        <div class="toolbar-row">
+            <!-- Group 1: Core Actions -->
+            <div class="toolbar-group">
+                <label for="json-file-input" class="toolbar-btn"><span>&#x1F4C2;</span> Import JSON</label>
+                <input type="file" id="json-file-input" accept=".json">
+                
+                <label for="report-type-select">Report Type:</label>
+                <select id="report-type-select">
+                    <option value="work">Work</option>
+                    <option value="non-work">Non Work (FAC-63)</option>
+                </select>
+                
+                <label for="token-input">Token No:</label>
+                <input type="text" id="token-input" placeholder="Select Token...">
+            </div>
+            
+            <div class="toolbar-group">
+                <button id="generate-btn" class="toolbar-btn btn-success"><span>&#x25B6;</span> Generate Report</button>
+                <button id="save-pdf-btn" class="toolbar-btn btn-info"><span>&#x1F5A8;</span> Save as PDF</button>
+                <button id="refresh-btn" class="toolbar-btn btn-secondary"><span>&#x21BB;</span> Refresh</button>
+            </div>
+
+            <!-- Group 2: Data Management -->
+            <div class="toolbar-group">
+                <button id="manage-contractors-btn" class="toolbar-btn btn-warning"><span>&#x1F464;</span> Manage Payees</button>
+                <button id="manage-agreements-btn" class="toolbar-btn btn-warning"><span>&#x1F4DC;</span> Manage Agreements</button>
+                <button id="manage-saved-reports-btn" class="toolbar-btn btn-info"><span>&#x1F4BE;</span> Saved Reports</button>
+                <button id="view-all-tokens-btn" class="toolbar-btn btn-special"><span>&#x1F50E;</span> View Tokens</button>
+            </div>
+
+            <!-- Group 3: Global Actions -->
+            <div class="toolbar-group">
+                <button id="export-all-data-btn" class="toolbar-btn btn-secondary"><span>&#x1F4E4;</span> Export All</button>
+                
+                <label for="import-all-data-input" class="toolbar-btn btn-secondary"><span>&#x1F4E5;</span> Import All</label>
+                <input type="file" id="import-all-data-input" accept=".json" style="display: none;">
+                
+                <button id="clear-data-btn" class="toolbar-btn btn-danger"><span>&#x1F5D1;</span> Clear Data</button>
+                <button id="logout-btn" class="toolbar-btn btn-logout"><span>&#x23FB;</span> Logout</button>
+            </div>
+        </div>
+
+        <div class="toolbar-row">
+            <!-- Group 4: Report Parameters -->
+            <div class="toolbar-group full-width">
+                <label for="contractor-details-input">Payee:</label>
+                <select id="contractor-details-input" style="width: 200px;" disabled>
+                    <option value="">-- Loading... --</option>
+                </select>
+                
+                <label for="k2-bill-input">K2 Bill No & Date:</label>
+                <input type="text" id="k2-bill-input" placeholder="e.g., 123/25-26 Dt: 01-07-25" style="width: 180px;">
+                
+                <label for="it-percent-input">IT%:</label>
+                <input type="number" id="it-percent-input" value="1" step="0.1" style="width: 50px;">
+                
+                <label for="gst-percent-input">GST%:</label>
+                <input type="number" id="gst-percent-input" value="0" step="0.1" style="width: 50px;">
+                
+                <label for="royalty-percent-input">Royalty%:</label>
+                <input type="number" id="royalty-percent-input" value="0" step="0.1" style="width: 50px;">
+                
+                <label for="labour-cess-input">Labour%:</label>
+                <input type="number" id="labour-cess-input" value="1" step="0.1" style="width: 50px;">
+            </div>
+        </div>
+
+        <div class="toolbar-row">
+            <!-- Group 5: Static Info -->
+            <div class="toolbar-group full-width">
+                 <label for="rfo-name-input">RFO:</label>
+                <input type="text" id="rfo-name-input" value="(Javed Basha Angadi), Range Forest Officer" readonly>
+                <label for="division-input">Division:</label>
+                <input type="text" id="division-input" value="SAGAR DIVISION, SAGAR" readonly>
+                <label for="sub-division-input">Sub-Division:</label>
+                <input type="text" id="sub-division-input" value="Shikaripura Sub Division, Shikaripura" readonly>
+            </div>
+        </div>
+        
+    </div>
+    <!-- =============================================================== -->
+    <!-- END: NEW DYNAMIC NAVIGATION TOOLBAR                             -->
+    <!-- =============================================================== -->
+
+
+    <div class="container">
+        <!-- This empty div is a placeholder for any old controls you might want to bring back.
+             The functionality is now in the toolbar above. The old div.controls is hidden via CSS. -->
+        <div class="controls" style="display:none;"></div> 
+
+        <div id="dynamic-fields-container"></div>
+        <div id="status-message"></div>
+        <div id="report-output"></div>
+    </div>
+
+    <!-- Modals -->
+    <div id="contractor-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close-btn">×</span>
+            <h2>Manage Contractors / Payees</h2>
+            <div class="modal-io-controls">
+                <button id="export-contractors-btn">Export to JSON</button>
+                <button id="import-contractors-btn">Import from JSON</button>
+                <input type="file" id="import-contractors-input" accept=".json" style="display: none;">
+            </div>
+            <hr><h4>Add New</h4>
+            <form id="add-contractor-form" class="modal-form">
+                <label for="new-contractor-name">Name:</label><input type="text" id="new-contractor-name" required>
+                <label for="new-contractor-address">Address:</label><input type="text" id="new-contractor-address" required>
+                <label for="new-contractor-gst">GSTIN:</label><input type="text" id="new-contractor-gst" required>
+                <label for="new-contractor-pan">PAN:</label><input type="text" id="new-contractor-pan" required>
+                <label></label><button type="submit" style="background-color: #28a745; color: white; border: none;">Save</button>
+            </form><hr><h4>Saved List</h4>
+            <div id="contractor-list" class="modal-list"></div>
+        </div>
+    </div>
+    <div id="agreement-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close-btn">×</span>
+            <h2>Manage Agreements & Work Orders</h2>
+            <div class="modal-io-controls">
+                <button id="export-agreements-btn">Export to JSON</button>
+                <button id="import-agreements-btn">Import from JSON</button>
+                <input type="file" id="import-agreements-input" accept=".json" style="display: none;">
+            </div>
+            <hr><h4>Add New Entry</h4>
+            <form id="add-agreement-form" class="modal-form">
+                <label for="new-agreement-estimate">Estimate No:</label><input type="text" id="new-agreement-estimate" placeholder="e.g., EST/2023-24/1" required>
+                <label for="new-agreement-no">Agreement Number & Year:</label><input type="text" id="new-agreement-no" placeholder="e.g., 5/2023-24" required>
+                <label for="new-agreement-workorder">Work Order No. & Date:</label><input type="text" id="new-agreement-workorder" placeholder="e.g., 123 Dt: 01-07-2023" required>
+                <label></label><button type="submit" style="background-color: #28a745; color: white; border: none;">Save Entry</button>
+            </form><hr><h4>Saved Entries</h4>
+            <div id="agreement-list" class="modal-list"></div>
+        </div>
+    </div>
+    <div id="nonwork-payee-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close-btn" id="nonwork-payee-close-btn">×</span>
+            <h2>Enter Payee Details for Non-Work Report</h2>
+            <div id="nonwork-payee-input-container">
+                <!-- Content is generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    <div id="saved-reports-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close-btn">×</span>
+            <h2>Saved Classified Abstracts</h2>
+            <div id="saved-reports-list" class="modal-list"></div>
+        </div>
+    </div>
+    <div id="all-tokens-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close-btn">×</span>
+            <h2>Saved Tokens & Treasury Details</h2>
+            <div id="all-tokens-list" class="modal-list"></div>
+            <div id="cashbook-filter-container"></div>
+            <div class="modal-footer-buttons">
+                <button id="save-treasury-btn" style="background-color: #28a745;">Save Treasury Details</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="tender-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="modal-close-btn">×</span>
+            <h2>Enter Tender Percentage ("iff tender")</h2>
+            <p>Please enter the tender percentage for each estimate. The final report amounts will be calculated based on this.</p>
+            <hr>
+            <form id="tender-form">
+                <!-- Dynamic content will be injected here by JavaScript -->
+            </form>
+            <div class="modal-footer-buttons">
+                 <button type="submit" form="tender-form" style="background-color: #28a745; color: white; border: none;">Apply Tender & Generate Report</button>
+            </div>
+        </div>
+    </div>
+
+</div> <!-- End #app-container -->
+
+
+<script>
+let data = null; 
+let nonWorkPayees = [];
+const LS_CREDENTIALS_KEY = 'cashbook_credentials';
+const LS_CONTRACTOR_KEY = 'cashbook56_contractors';
+const LS_AGREEMENT_KEY = 'cashbook56_agreements';
+const LS_SAVED_REPORTS_KEY = 'cashbook86_savedReports';
+const LS_SVR_NO_KEY = 'cashbook86_svrCounters'; 
+const LS_TREASURY_DATA_KEY = 'cashbook_treasury_data'; 
+
+// --- START: Auth & Login/Logout Logic ---
+const loginContainer = document.getElementById('login-container');
+const appContainer = document.getElementById('app-container');
+const loginForm = document.getElementById('login-form');
+const loginError = document.getElementById('login-error');
+const changePasswordLink = document.getElementById('change-password-link');
+const changePasswordModal = document.getElementById('change-password-modal');
+const changePasswordForm = document.getElementById('change-password-form');
+const changePasswordMessage = document.getElementById('change-password-message');
+
+function handleLogin(event) {
+    event.preventDefault();
+    const usernameInput = document.getElementById('username').value;
+    const passwordInput = document.getElementById('password').value;
+    const credentials = JSON.parse(localStorage.getItem(LS_CREDENTIALS_KEY));
+
+    if (credentials && usernameInput === credentials.username && passwordInput === credentials.password) {
+        loginContainer.style.display = 'none';
+        appContainer.style.display = 'block';
+        loginError.textContent = '';
+        loginForm.reset();
+    } else {
+        loginError.textContent = 'Invalid username or password.';
+    }
+}
+
+function handleChangePassword(event) {
+    event.preventDefault();
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmNewPassword = document.getElementById('confirm-new-password').value;
+    const credentials = JSON.parse(localStorage.getItem(LS_CREDENTIALS_KEY));
+    
+    changePasswordMessage.style.color = 'red';
+
+    if (!credentials || currentPassword !== credentials.password) {
+        changePasswordMessage.textContent = 'Current password is incorrect.';
+        return;
+    }
+    if (newPassword.length < 4) {
+        changePasswordMessage.textContent = 'New password must be at least 4 characters long.';
+        return;
+    }
+    if (newPassword !== confirmNewPassword) {
+        changePasswordMessage.textContent = 'New passwords do not match.';
+        return;
+    }
+
+    credentials.password = newPassword;
+    localStorage.setItem(LS_CREDENTIALS_KEY, JSON.stringify(credentials));
+    
+    changePasswordMessage.textContent = 'Password updated successfully!';
+    changePasswordMessage.style.color = 'green';
+    
+    setTimeout(() => {
+        changePasswordModal.style.display = 'none';
+        changePasswordForm.reset();
+        changePasswordMessage.textContent = '';
+    }, 2000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Set default credentials if they don't exist
+    if (!localStorage.getItem(LS_CREDENTIALS_KEY)) {
+        // NOTE: In a real application, passwords should be hashed, not stored in plaintext.
+        // This is a simplified approach for this client-side-only tool.
+        const defaultCredentials = { username: 'admin', password: 'password' };
+        localStorage.setItem(LS_CREDENTIALS_KEY, JSON.stringify(defaultCredentials));
+        alert('First time setup: Default login is username "admin" and password "password". Please use the "Change Password" link to set a new password.');
+    }
+
+    loginForm.addEventListener('submit', handleLogin);
+    changePasswordLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        changePasswordModal.style.display = 'block';
+    });
+    changePasswordForm.addEventListener('submit', handleChangePassword);
+    
+    changePasswordModal.querySelector('.modal-close-btn').addEventListener('click', () => {
+        changePasswordModal.style.display = 'none';
+        changePasswordForm.reset();
+        changePasswordMessage.textContent = '';
+    });
+    
+    window.addEventListener('click', (event) => {
+        if (event.target == changePasswordModal) {
+            changePasswordModal.style.display = "none";
+            changePasswordForm.reset();
+            changePasswordMessage.textContent = '';
+        }
+    });
+    
+    // --- END: Auth & Login/Logout Logic ---
+
+
+    // --- START: Main Application Logic ---
+    const contractorModal = document.getElementById('contractor-modal');
+    const manageContractorsBtn = document.getElementById('manage-contractors-btn');
+    const addContractorForm = document.getElementById('add-contractor-form');
+    const contractorListDiv = document.getElementById('contractor-list');
+    const mainContractorSelect = document.getElementById('contractor-details-input');
+    const getContractors = () => JSON.parse(localStorage.getItem(LS_CONTRACTOR_KEY) || '[]');
+    const saveContractors = (contractors) => localStorage.setItem(LS_CONTRACTOR_KEY, JSON.stringify(contractors));
+    const renderContractors = () => {
+        const contractors = getContractors();
+        contractorListDiv.innerHTML = '<ul>' + contractors.map((c, index) => `<li><div><strong>${c.name}</strong><br><small>${c.address} | GST: ${c.gst} | PAN: ${c.pan}</small></div><button class="delete-btn" data-index="${index}">Delete</button></li>`).join('') + '</ul>';
+        const selectedValue = mainContractorSelect.value;
+        mainContractorSelect.innerHTML = '';
+        if (contractors.length === 0) { mainContractorSelect.innerHTML = `<option value="">-- No payees saved --</option>`; } else {
+            mainContractorSelect.innerHTML = `<option value="" disabled selected>-- Select Payee --</option>`;
+            contractors.forEach(c => { const fullDetails = `${c.name}, ${c.address} (GST: ${c.gst}, PAN: ${c.pan})`; mainContractorSelect.innerHTML += `<option value="${fullDetails}">${c.name}</option>`; });
+            mainContractorSelect.value = selectedValue;
+            if (!mainContractorSelect.value) mainContractorSelect.selectedIndex = 0;
+        }
+        mainContractorSelect.disabled = !data || document.getElementById('report-type-select').value === 'non-work';
+    };
+    manageContractorsBtn.onclick = () => { contractorModal.style.display = 'block'; };
+    addContractorForm.addEventListener('submit', (e) => { e.preventDefault(); const c = getContractors(); c.push({name: document.getElementById('new-contractor-name').value.trim(), address: document.getElementById('new-contractor-address').value.trim(), gst: document.getElementById('new-contractor-gst').value.trim(), pan: document.getElementById('new-contractor-pan').value.trim()}); saveContractors(c); renderContractors(); addContractorForm.reset(); });
+    contractorListDiv.addEventListener('click', (e) => { if (e.target.classList.contains('delete-btn')) { if (confirm('Are you sure?')) { const c = getContractors(); c.splice(e.target.dataset.index, 1); saveContractors(c); renderContractors(); } } });
+
+    const agreementModal = document.getElementById('agreement-modal');
+    const manageAgreementsBtn = document.getElementById('manage-agreements-btn');
+    const addAgreementForm = document.getElementById('add-agreement-form');
+    const agreementListDiv = document.getElementById('agreement-list');
+    const getAgreements = () => JSON.parse(localStorage.getItem(LS_AGREEMENT_KEY) || '[]');
+    const saveAgreements = (agreements) => localStorage.setItem(LS_AGREEMENT_KEY, JSON.stringify(agreements));
+    const renderAgreements = () => { const agreements = getAgreements(); agreementListDiv.innerHTML = '<ul>' + agreements.map((a, index) => `<li><div><strong>Est No:</strong> ${a.estimateId}<br><small><strong>Agreement:</strong> ${a.agreementNo} | <strong>Work Order:</strong> ${a.workOrder}</small></div><button class="delete-btn" data-index="${index}">Delete</button></li>`).join('') + '</ul>'; };
+    manageAgreementsBtn.onclick = () => { agreementModal.style.display = 'block'; };
+    addAgreementForm.addEventListener('submit', (e) => { e.preventDefault(); const a = getAgreements(); a.push({ estimateId: document.getElementById('new-agreement-estimate').value.trim(), agreementNo: document.getElementById('new-agreement-no').value.trim(), workOrder: document.getElementById('new-agreement-workorder').value.trim() }); saveAgreements(a); renderAgreements(); addAgreementForm.reset(); });
+    agreementListDiv.addEventListener('click', (e) => { if (e.target.classList.contains('delete-btn')) { if (confirm('Are you sure?')) { const a = getAgreements(); a.splice(e.target.dataset.index, 1); saveAgreements(a); renderAgreements(); } } });
+
+    const savedReportsModal = document.getElementById('saved-reports-modal');
+    const manageSavedReportsBtn = document.getElementById('manage-saved-reports-btn');
+    const savedReportsListDiv = document.getElementById('saved-reports-list');
+    const getSvrCounters = () => JSON.parse(localStorage.getItem(LS_SVR_NO_KEY) || '{}');
+    const saveSvrCounters = (counters) => localStorage.setItem(LS_SVR_NO_KEY, JSON.stringify(counters));
+    const getSavedReports = () => JSON.parse(localStorage.getItem(LS_SAVED_REPORTS_KEY) || '[]');
+    const saveSavedReports = (reports) => localStorage.setItem(LS_SAVED_REPORTS_KEY, JSON.stringify(reports));
+
+    const renderSavedReports = () => {
+        const reports = getSavedReports();
+        if (reports.length === 0) { savedReportsListDiv.innerHTML = '<p>No saved reports found.</p>'; return; }
+        savedReportsListDiv.innerHTML = '<ul>' + reports.map(report => `
+            <li>
+                <div style="flex-grow: 1; margin-right: 10px;">
+                    <strong>${report.mainHeader || report.title}</strong><br>
+                    <small>
+                        Budget Head: ${report.budgetHead || 'N/A'}<br>
+                        Scheme: ${report.schemeName || 'N/A'}<br>
+                        Svr Nos: ${(report.svrNumbersUsed || []).join(', ')}<br>
+                        <strong>Total: ${report.grandTotal ? `Rs. ${Math.round(report.grandTotal).toLocaleString('en-IN')}/-` : 'N/A'}</strong>
+                    </small>
+                </div>
+                <div>
+                    <button class="view-btn" data-id="${report.id}">View/Edit</button>
+                    <button class="delete-btn" data-id="${report.id}">Delete</button>
+                </div>
+            </li>`).join('') + '</ul>';
+    };
+
+    manageSavedReportsBtn.onclick = () => { renderSavedReports(); savedReportsModal.style.display = 'block'; };
+
+    savedReportsListDiv.addEventListener('click', (e) => {
+        const target = e.target; const reportId = target.dataset.id; if (!reportId) return;
+        if (target.classList.contains('delete-btn')) {
+            if (confirm('Are you sure you want to delete this saved report? This will adjust the SVr, no. counter for its scheme.')) {
+                let reports = getSavedReports(); const reportToDelete = reports.find(r => r.id == reportId); if (!reportToDelete) return; const schemeNameToUpdate = reportToDelete.schemeName;
+                reports = reports.filter(r => r.id != reportId); saveSavedReports(reports);
+                const remainingReportsForScheme = reports.filter(r => r.schemeName === schemeNameToUpdate); let newMaxSvrNo = 0;
+                if (remainingReportsForScheme.length > 0) { newMaxSvrNo = Math.max(0, ...remainingReportsForScheme.flatMap(r => r.svrNumbersUsed || [])); }
+                const svrCounters = getSvrCounters(); svrCounters[schemeNameToUpdate] = newMaxSvrNo; saveSvrCounters(svrCounters);
+                renderSavedReports(); updateTokenDropdown();
+                alert(`Report deleted. SVr, no. counter for scheme "${schemeNameToUpdate}" has been updated to ${newMaxSvrNo}.`);
+            }
+        } else if (target.classList.contains('view-btn')) {
+            const reports = getSavedReports(); const reportToLoad = reports.find(r => r.id == reportId);
+            if (reportToLoad) { loadReportState(reportToLoad); savedReportsModal.style.display = 'none'; }
+        }
+    });
+
+    function loadReportState(report) {
+        const inputs = report.inputs;
+        document.getElementById('report-type-select').value = inputs.reportType;
+        document.getElementById('rfo-name-input').value = inputs.rfoName;
+        document.getElementById('division-input').value = inputs.division;
+        document.getElementById('sub-division-input').value = inputs.subDivision;
+        document.getElementById('k2-bill-input').value = inputs.k2BillNoDate;
+        document.getElementById('it-percent-input').value = inputs.taxes.itPercent;
+        document.getElementById('gst-percent-input').value = inputs.taxes.gstPercent;
+        document.getElementById('royalty-percent-input').value = inputs.taxes.royaltyPercent;
+        document.getElementById('labour-cess-input').value = inputs.taxes.labourCessPercent;
+        let tokenInput = document.getElementById('token-input');
+        if (tokenInput.tagName.toLowerCase() === 'select') { if ([...tokenInput.options].some(opt => opt.value === inputs.tokenNo)) { tokenInput.value = inputs.tokenNo; } else { alert(`Token "${inputs.tokenNo}" not found in current JSON. You may need to reload the correct JSON file.`); }
+        } else { tokenInput.value = inputs.tokenNo; }
+        tokenInput.dispatchEvent(new Event('change'));
+        setTimeout(() => {
+            const dynamicFieldsContainer = document.getElementById('dynamic-fields-container');
+            dynamicFieldsContainer.querySelectorAll('[data-agreement-for]').forEach(el => { if (inputs.agreementData[el.dataset.agreementFor]) { el.value = inputs.agreementData[el.dataset.agreementFor]; } });
+            dynamicFieldsContainer.querySelectorAll('[data-workorder-for]').forEach(el => { if (inputs.workOrderData[el.dataset.workorderFor]) { el.value = inputs.workOrderData[el.dataset.workorderFor]; } });
+        }, 100);
+        if (inputs.reportType === 'work') { document.getElementById('contractor-details-input').value = inputs.contractorDetails; } else { nonWorkPayees = inputs.nonWorkPayees || []; }
+        document.getElementById('report-output').innerHTML = report.classifiedAbstractHtml + report.otherPagesHtml;
+        document.getElementById('status-message').textContent = `Loaded saved report: ${report.title}`; document.getElementById('status-message').style.color = 'blue';
+    }
+
+    const allTokensModal = document.getElementById('all-tokens-modal');
+    const viewAllTokensBtn = document.getElementById('view-all-tokens-btn');
+    const allTokensListDiv = document.getElementById('all-tokens-list');
+    const saveTreasuryBtn = document.getElementById('save-treasury-btn');
+    const cashbookFilterContainer = document.getElementById('cashbook-filter-container');
+    const getTreasuryData = () => JSON.parse(localStorage.getItem(LS_TREASURY_DATA_KEY) || '{}');
+    const saveTreasuryData = (data) => localStorage.setItem(LS_TREASURY_DATA_KEY, JSON.stringify(data));
+
+    function renderAllTokensList() {
+        const savedReports = getSavedReports();
+        const treasuryData = getTreasuryData();
+        if (savedReports.length === 0) { allTokensListDiv.innerHTML = '<p>No saved reports found. Please generate and save a report first.</p>'; cashbookFilterContainer.innerHTML = ''; return; }
+        
+        let listHtml = '<ul>';
+        savedReports.forEach(report => {
+            const tokenNo = report.inputs.tokenNo;
+            const savedInfo = treasuryData[tokenNo] || { vrNo: '', date: '' };
+            listHtml += `
+                <li>
+                    <div style="width:100%;">
+                        <strong>Token: ${tokenNo}</strong> <span style="color: red; font-weight: bold;">[SAVED]</span><br>
+                        <small>Scheme: ${report.schemeName || 'N/A'}<br>
+                               Budget Head: ${report.budgetHead || 'N/A'}<br>
+                               <strong>Total Amount: Rs. ${Math.round(report.grandTotal || 0).toLocaleString('en-IN')}/-</strong>
+                        </small>
+                        <div style="display: flex; gap: 10px; align-items: center; margin-top: 8px;">
+                            <label for="vr-${tokenNo}" style="font-weight: bold; font-size: 0.9em;">Treasury W.No:</label>
+                            <input type="text" id="vr-${tokenNo}" class="treasury-vr-input" data-token="${tokenNo}" value="${savedInfo.vrNo}" style="padding: 5px; flex-grow: 1; max-width: 200px;">
+                            <label for="date-${tokenNo}" style="font-weight: bold; font-size: 0.9em;">Date:</label>
+                            <input type="date" id="date-${tokenNo}" class="treasury-date-input" data-token="${tokenNo}" value="${savedInfo.date}" style="padding: 5px;">
+                        </div>
+                    </div>
+                </li>`;
+        });
+        listHtml += '</ul>';
+        allTokensListDiv.innerHTML = listHtml;
+
+        const uniqueSchemes = [...new Set(savedReports.map(r => r.schemeName))];
+        const currentYear = new Date().getFullYear();
+        let filterHtml = `
+            <div class="cashbook-filter-controls">
+                <label for="cb-month">Month:</label>
+                <select id="cb-month">
+                    <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option>
+                    <option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option>
+                    <option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                </select>
+                <label for="cb-year">Year:</label>
+                <input type="number" id="cb-year" value="${currentYear}" style="width: 80px;">
+                <label for="cb-scheme">Scheme:</label>
+                <select id="cb-scheme">
+                    <option value="all">All Schemes</option>
+                    ${uniqueSchemes.map(s => `<option value="${s}">${s}</option>`).join('')}
+                </select>
+                <button id="print-cashbook-btn">Generate & Print Cashbook</button>
+            </div>`;
+        cashbookFilterContainer.innerHTML = filterHtml;
+        document.getElementById('print-cashbook-btn').addEventListener('click', generateAndPrintCashbook);
+    }
+
+    function generateAndPrintCashbook() {
+        const allSavedReports = getSavedReports();
+        if (!allSavedReports || allSavedReports.length === 0) {
+            alert("No saved reports available.");
+            return;
+        }
+
+        const selectedMonth = document.getElementById('cb-month').value;
+        const selectedYear = document.getElementById('cb-year').value;
+        const selectedScheme = document.getElementById('cb-scheme').value;
+        const treasuryData = getTreasuryData();
+
+        const filteredReports = allSavedReports.filter(report => {
+            const reportDateStr = treasuryData[report.inputs.tokenNo]?.date;
+            if (!reportDateStr) return false;
+            const reportDate = new Date(reportDateStr);
+            const monthMatch = (reportDate.getMonth() + 1) == selectedMonth;
+            const yearMatch = reportDate.getFullYear() == selectedYear;
+            const schemeMatch = (selectedScheme === 'all') || (report.schemeName === selectedScheme);
+            return monthMatch && yearMatch && schemeMatch;
+        });
+
+        if (filteredReports.length === 0) {
+            alert("No saved reports found for the selected month, year, and scheme.");
+            return;
+        }
+
+        const numberToWords = (num) => {
+            num = Math.round(num);
+            const a = ['', 'one ', 'two ', 'three ', 'four ', 'five ', 'six ', 'seven ', 'eight ', 'nine ', 'ten ', 'eleven ', 'twelve ', 'thirteen ', 'fourteen ', 'fifteen ', 'sixteen ', 'seventeen ', 'eighteen ', 'nineteen '];
+            const b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+            if ((num = num.toString()).length > 9) return 'overflow';
+            const n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+            if (!n) return '';
+            let str = '';
+            str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'crore ' : '';
+            str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'lakh ' : '';
+            str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'thousand ' : '';
+            str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'hundred ' : '';
+            str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+            return str.trim().replace(/\s+/g, ' ').toUpperCase() + ' RUPEES ONLY';
+        };
+
+        const rfoNameValue = document.getElementById('rfo-name-input').value || 'Sri Javed Basha Angadi, Range Forest Officer';
+        const monthName = new Date(selectedYear, selectedMonth - 1).toLocaleString('default', { month: 'long' });
+        const monthYear = `${monthName}-${selectedYear}`;
+
+        let mainTableRows = '';
+        let summaryByBudgetHead = {};
+        let cashbookTotalAmount = 0;
+        
+        filteredReports.forEach((report, index) => {
+            const tokenTreasuryInfo = treasuryData[report.inputs.tokenNo] || { vrNo: '', date: '' };
+            const formattedDate = tokenTreasuryInfo.date ? new Date(tokenTreasuryInfo.date).toLocaleDateString('en-GB') : 'N/A';
+            cashbookTotalAmount += report.grandTotal || 0;
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = report.classifiedAbstractHtml;
+            const detailsTable = tempDiv.querySelector('.report table');
+            let particularsContent = 'Details not available.';
+            
+            if (detailsTable) {
+                const tableClone = detailsTable.cloneNode(true);
+                const headerRow = tableClone.querySelector('thead tr');
+                if(headerRow && headerRow.children.length > 2) { 
+                    headerRow.children[0].remove(); // Sr.No
+                }
+                
+                tableClone.querySelectorAll('tbody tr, tfoot tr').forEach(row => {
+                    const firstCell = row.firstElementChild;
+                    if (firstCell && !firstCell.hasAttribute('colspan')) {
+                        firstCell.remove();
+                    } else if(firstCell && firstCell.hasAttribute('colspan')) {
+                         const currentColspan = parseInt(firstCell.getAttribute('colspan'), 10);
+                         if (!isNaN(currentColspan)) {
+                             firstCell.setAttribute('colspan', (currentColspan - 1).toString());
+                         }
+                    }
+                });
+
+                const tfoot = tableClone.querySelector('tfoot') || tableClone.createTFoot();
+                const lastRow = tfoot.rows[tfoot.rows.length - 1]; 
+                if (lastRow) {
+                    const vrAmountRow = tfoot.insertRow();
+                    const cell1 = vrAmountRow.insertCell();
+                    const cell2 = vrAmountRow.insertCell();
+                    cell1.colSpan = "7"; 
+                    cell1.style.textAlign = 'right';
+                    cell1.style.fontWeight = 'bold';
+                    cell1.textContent = 'Vr, Amount';
+                    cell2.classList.add('amount');
+                    cell2.style.fontWeight = 'bold';
+                    cell2.textContent = Math.round(report.grandTotal || 0).toLocaleString('en-IN');
+                }
+                particularsContent = tableClone.outerHTML;
+            }
+            
+            mainTableRows += `
+                <tr>
+                    <td style="text-align:center; vertical-align: middle;">${index + 1}</td>
+                    <td style="vertical-align: middle;">${formattedDate}</td>
+                    <td class="particulars-cell">${particularsContent}</td>
+                    <td style="text-align:center; vertical-align: middle;">${report.budgetHead || ''}<br><small>(${report.schemeName || ''})</small></td>
+                </tr>`;
+            
+            const budgetKey = report.budgetHead || 'Uncategorized';
+            if (!summaryByBudgetHead[budgetKey]) {
+                summaryByBudgetHead[budgetKey] = { total: 0, description: report.schemeName || 'N/A' };
+            }
+            summaryByBudgetHead[budgetKey].total += (report.grandTotal || 0);
+        });
+
+        let summaryTableRows = '';
+        Object.keys(summaryByBudgetHead).forEach((key, index) => {
+            const item = summaryByBudgetHead[key];
+            summaryTableRows += `
+                <tr>
+                    <td style="text-align:center;">${index + 1}</td>
+                    <td>${key} - ${item.description}</td>
+                    <td class="amount">${Math.round(item.total).toLocaleString('en-IN')}</td>
+                </tr>`;
+        });
+
+        let cashbookHtml = `
+            <!DOCTYPE html><html><head><title>Cashbook</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; }
+                .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid black; padding-bottom: 10px; }
+                .header-center { text-align: center; flex-grow: 1; }
+                h2, h3 { margin: 0; }
+                .main-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; }
+                .main-table th, .main-table td { border: 1px solid black; padding: 6px; text-align: left; vertical-align: top; }
+                .main-table th { background-color: #f2f2f2; }
+                .particulars-cell { text-align: center; }
+                .particulars-cell table { width: 100%; font-size: 10px; border: none; margin: 0; padding: 0; border-collapse: collapse; text-align: left; }
+                .particulars-cell table th, .particulars-cell table td { border: 1px solid #ccc; padding: 4px; }
+                .particulars-cell table th { background-color: #fafafa; }
+                td.amount, th.amount { text-align: right; }
+                .summary-section { margin-top: 30px; }
+                .summary-table { width: 70%; margin: 20px auto; }
+                .summary-table th, .summary-table td { border: 1px solid black; padding: 6px; }
+                .footer-section { margin-top: 40px; text-align: right; page-break-inside: avoid; }
+                .total-words { text-align: left; margin-top: 20px; font-weight: bold; }
+                .total-amount-line { text-align: right; font-weight: bold; margin-top: 20px; padding-right: 15%; }
+                .no-print { position: fixed; bottom: 10px; right: 10px; }
+                @media print {
+                    @page { size: A4 portrait; margin: 0.5in; }
+                    body { margin: 0; font-size: 9px; }
+                    .main-table { font-size: 10px; }
+                    .particulars-cell table { font-size: 9px; }
+                    .summary-section { page-break-before: auto; }
+                    .no-print { display: none; }
+                }
+            </style>
+            </head><body>
+                <div class="header">
+                    <span style="font-weight: bold;">CR. ITEM</span>
+                    <div class="header-center">
+                        <h2>Cash Book For the Month of ${monthYear}</h2>
+                        <h3>cash book of Sri ${rfoNameValue}, Shiralakoppa Range, Shiralakoppa</h3>
+                    </div>
+                    <h3 style="align-self: flex-start;">Form Fac-5</h3>
+                </div>
+                <table class="main-table">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">Sl,No</th>
+                            <th style="width:10%;">Date</th>
+                            <th style="text-align:center;">Particulars Of Work</th>
+                            <th style="width:15%;">Budget Head</th>
+                        </tr>
+                    </thead>
+                    <tbody>${mainTableRows}</tbody>
+                </table>
+                <div class="summary-section">
+                    <table class="summary-table">
+                        <thead>
+                            <tr><th colspan="3">SUMMARY</th></tr>
+                            <tr>
+                                <th style="width:10%;">Sl.No</th>
+                                <th>Budget Head & Scheme</th>
+                                <th class="amount" style="width:25%;">Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>${summaryTableRows}</tbody>
+                    </table>
+                    <div class="total-amount-line">Cashbook Total Amount : ${Math.round(cashbookTotalAmount).toLocaleString('en-IN')}/-</div>
+                    <p class="total-words">RUPEES ${numberToWords(cashbookTotalAmount)}</p>
+                </div>
+                <div class="footer-section">
+                    <p style="font-weight:bold;">${rfoNameValue}<br>Shiralakoppa Range, Shiralakoppa</p>
+                </div>
+                <button class="no-print" onclick="window.print()">Print</button>
+            </body></html>`;
+
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.open();
+            printWindow.document.write(cashbookHtml);
+            printWindow.document.close();
+            printWindow.focus();
+        } else {
+            alert("Could not open a new window. Please check your pop-up blocker settings.");
+        }
+    }
+
+
+    viewAllTokensBtn.addEventListener('click', () => { renderAllTokensList(); allTokensModal.style.display = 'block'; });
+    saveTreasuryBtn.addEventListener('click', () => {
+        const treasuryData = getTreasuryData();
+        const vrInputs = document.querySelectorAll('.treasury-vr-input');
+        vrInputs.forEach(input => {
+            const tokenNo = input.dataset.token;
+            const dateInput = document.querySelector(`.treasury-date-input[data-token="${tokenNo}"]`);
+            const vrValue = input.value.trim(); const dateValue = dateInput.value;
+            if (vrValue || dateValue) { treasuryData[tokenNo] = { vrNo: vrValue, date: dateValue }; } else { delete treasuryData[tokenNo]; }
+        });
+        saveTreasuryData(treasuryData);
+        alert('Treasury details saved successfully!');
+        allTokensModal.style.display = 'none';
+    });
+
+    document.querySelectorAll('.modal-close-btn').forEach(btn => { 
+        btn.onclick = () => { 
+            const modal = btn.closest('.modal-overlay'); 
+            if (modal && modal.id !== 'change-password-modal') {
+                modal.style.display = 'none'; 
+            } 
+        }; 
+    });
+    window.onclick = (event) => { 
+        if (event.target.classList.contains('modal-overlay') && event.target.id !== 'change-password-modal') { 
+            event.target.style.display = 'none'; 
+        } 
+    };
+
+    const nonWorkPayeeModal = document.getElementById('nonwork-payee-modal');
+    const nonWorkPayeeInputContainer = document.getElementById('nonwork-payee-input-container');
+
+    function showPayeeCountStep() {
+        nonWorkPayees = [];
+        nonWorkPayeeInputContainer.innerHTML = `<div class="modal-form"><label for="payee-count-input">Number of Payees:</label><input type="number" id="payee-count-input" min="1" value="1" style="width: 100px;"></div><button id="payee-count-submit-btn" style="padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Next</button>`;
+        nonWorkPayeeModal.style.display = 'block';
+        document.getElementById('payee-count-submit-btn').onclick = () => {
+            const count = parseInt(document.getElementById('payee-count-input').value, 10);
+            if (count > 0) { showPayeeNameStep(count); } else { alert('Please enter a valid number of payees.'); }
+        };
+    }
+    function showPayeeNameStep(count) {
+        let formHtml = '<form id="nonwork-payee-name-form"><h4>Enter Payee Details</h4>';
+        for (let i = 0; i < count; i++) {
+            formHtml += `<div class="payee-entry-container"><div class="modal-form" style="grid-template-columns: auto 1fr; margin-bottom: 10px;"><label>Payee ${i + 1} Name:</label><input type="text" class="payee-name-input" placeholder="Name" required></div><div class="modal-form" style="grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: center; margin-bottom: 5px;"><input type="number" class="payee-quantity-input" placeholder="Quantity" step="any" required><input type="number" class="payee-rate-input" placeholder="Rate" step="any" required><input type="number" class="payee-timesday-input" placeholder="Times/Day" value="1" step="any" required><input type="number" class="payee-per-input" placeholder="Per" value="1" step="any" required><input type="number" class="payee-amount-input" placeholder="Amount" readonly style="background-color: #e9ecef;"></div></div>`;
+        }
+        formHtml += '<button type="submit" style="padding: 8px 15px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">Save Payees & Close</button></form>';
+        nonWorkPayeeInputContainer.innerHTML = formHtml;
+        document.querySelectorAll('.payee-entry-container').forEach(container => {
+            const qtyInput = container.querySelector('.payee-quantity-input'); const rateInput = container.querySelector('.payee-rate-input'); const timesdayInput = container.querySelector('.payee-timesday-input'); const perInput = container.querySelector('.payee-per-input'); const amountInput = container.querySelector('.payee-amount-input');
+            const calculateAmount = () => {
+                const qty = parseFloat(qtyInput.value) || 0; const rate = parseFloat(rateInput.value) || 0; const timesday = parseFloat(timesdayInput.value) || 0; const per = parseFloat(perInput.value) || 0;
+                if (per !== 0) { const calculatedAmount = (qty * rate * timesday) / per; amountInput.value = Math.round(calculatedAmount).toFixed(2); } else { amountInput.value = (0).toFixed(2); }
+            };
+            [qtyInput, rateInput, timesdayInput, perInput].forEach(input => input.addEventListener('input', calculateAmount));
+        });
+        document.getElementById('nonwork-payee-name-form').onsubmit = (e) => {
+            e.preventDefault(); nonWorkPayees = []; const entryContainers = document.querySelectorAll('.payee-entry-container'); let allFilled = true;
+            for (let i = 0; i < entryContainers.length; i++) {
+                const container = entryContainers[i];
+                const name = container.querySelector('.payee-name-input').value.trim(); const quantity = parseFloat(container.querySelector('.payee-quantity-input').value); const rate = parseFloat(container.querySelector('.payee-rate-input').value); const timesPerDay = parseFloat(container.querySelector('.payee-timesday-input').value); const per = parseFloat(container.querySelector('.payee-per-input').value); const amount = parseFloat(container.querySelector('.payee-amount-input').value);
+                if (name && !isNaN(quantity) && !isNaN(rate) && !isNaN(timesPerDay) && !isNaN(per) && per !== 0 && !isNaN(amount)) { nonWorkPayees.push({ name, quantity, rate, timesPerDay, per, amount }); } else { allFilled = false; break; }
+            }
+            if (allFilled) {
+                nonWorkPayeeModal.style.display = 'none';
+                const statusMessage = document.getElementById('status-message');
+                statusMessage.textContent = `${nonWorkPayees.length} payee(s) details populated. Click 'Generate Report'.`; 
+                statusMessage.style.color = 'blue';
+            } else { alert('Please fill in valid details for all fields for all payees. "Per" cannot be zero.'); }
+        };
+    }
+
+    const fileInput = document.getElementById('json-file-input'); const reportTypeSelect = document.getElementById('report-type-select'); const generateBtn = document.getElementById('generate-btn'); const savePdfBtn = document.getElementById('save-pdf-btn'); let tokenInput = document.getElementById('token-input'); const reportOutput = document.getElementById('report-output'); const statusMessage = document.getElementById('status-message'); const dynamicFieldsContainer = document.getElementById('dynamic-fields-container');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const clearDataBtn = document.getElementById('clear-data-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    function refreshApplicationState() {
+        renderContractors();
+        renderAgreements();
+        if (data) {
+            updateTokenDropdown();
+        }
+        document.getElementById('report-output').innerHTML = '';
+        document.getElementById('dynamic-fields-container').innerHTML = '';
+        document.getElementById('token-input').value = '';
+        document.getElementById('json-file-input').value = '';
+        statusMessage.textContent = 'Application state refreshed.';
+        statusMessage.style.color = 'blue';
+        setTimeout(() => {
+            statusMessage.textContent = '';
+        }, 3000);
+    }
+
+    clearDataBtn.addEventListener('click', () => {
+        if(confirm('Are you sure you want to clear ALL saved data? This will remove contractors, agreements, saved reports, and treasury details permanently.')) {
+            localStorage.removeItem(LS_CONTRACTOR_KEY);
+            localStorage.removeItem(LS_AGREEMENT_KEY);
+            localStorage.removeItem(LS_SAVED_REPORTS_KEY);
+            localStorage.removeItem(LS_SVR_NO_KEY);
+            localStorage.removeItem(LS_TREASURY_DATA_KEY);
+            data = null;
+            alert('All saved data has been cleared.');
+            refreshApplicationState();
+        }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+        if(confirm('Are you sure you want to logout? This will clear all application data permanently.')) {
+            localStorage.removeItem(LS_CONTRACTOR_KEY);
+            localStorage.removeItem(LS_AGREEMENT_KEY);
+            localStorage.removeItem(LS_SAVED_REPORTS_KEY);
+            localStorage.removeItem(LS_SVR_NO_KEY);
+            localStorage.removeItem(LS_TREASURY_DATA_KEY);
+            data = null;
+            
+            appContainer.style.display = 'none';
+            loginContainer.style.display = 'flex';
+            
+            refreshApplicationState(); 
+            
+            alert('You have been logged out. All data has been cleared.');
+        }
+    });
+
+    refreshBtn.addEventListener('click', refreshApplicationState);
+    
+    const displayAgreementFields = () => {
+        const tokenNo = tokenInput.value.trim(); dynamicFieldsContainer.innerHTML = ''; if (!data || !tokenNo) return;
+        const relevantTransactions = data.estimates.flatMap(est => (est.balanceTransactions || []).map(bt => ({...bt, estimate: est}))).filter(bt => bt.tokenNo === tokenNo);
+        if (relevantTransactions.length > 0) {
+            const firstTx = relevantTransactions[0]; const schemeName = firstTx.estimate.schemeName || 'N/A'; const budgetHead = firstTx.estimate.budgetHead || 'N/A'; const rangeName = firstTx.estimate.rangeName || 'N/A'; const workName = firstTx.estimate.workName || 'N/A'; 
+            const infoDiv = document.createElement('div');
+            infoDiv.style.cssText = "padding: 10px; background-color: #eef; border: 1px solid #cce; border-radius: 4px; margin-bottom: 15px;";
+            infoDiv.innerHTML = `<p style="margin: 2px 0; font-weight: bold;">Scheme: <span style="font-weight: normal;">${schemeName}</span></p><p style="margin: 2px 0; font-weight: bold;">Budget Head: <span style="font-weight: normal;">${budgetHead}</span></p><p style="margin: 2px 0; font-weight: bold;">Range: <span style="font-weight: normal;">${rangeName}</span></p><p style="margin: 2px 0; font-weight: bold;">Work: <span style="font-weight: normal;">${workName}</span></p>`;
+            dynamicFieldsContainer.appendChild(infoDiv);
+            
+            const reportType = document.getElementById('report-type-select').value;
+            if (reportType === 'non-work') {
+                let detailsHtml = `
+                    <h4 style="margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Work Details for Token</h4>
+                    <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th>Particulars of works</th>
+                                <th class="amount">Quantity</th>
+                                <th class="amount">Rate</th>
+                                <th class="amount">Times/day</th>
+                                <th class="amount">Per</th>
+                                <th class="amount">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                let totalAmount = 0;
+                relevantTransactions.forEach(tx => {
+                    const ssrItem = (tx.estimate.ssrItems && tx.estimate.ssrItems[tx.ssrItemIndex]) 
+                                   ? tx.estimate.ssrItems[tx.ssrItemIndex] 
+                                   : { rate: 0, per: 0 };
+                    const amount = tx.expenditureAmount || 0;
+                    totalAmount += amount;
+
+                    detailsHtml += `
+                        <tr>
+                            <td>${tx.particularsTextSnapshot || 'N/A'}</td>
+                            <td class="amount">${tx.quantitySnapshot || 0}</td>
+                            <td class="amount">${ssrItem.rate.toFixed(2)}</td>
+                            <td class="amount">${tx.mandaysSnapshot || 0}</td>
+                            <td class="amount">${ssrItem.per || 0}</td>
+                            <td class="amount">${Math.round(amount).toLocaleString('en-IN')}</td>
+                        </tr>
+                    `;
+                });
+
+                detailsHtml += `
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" style="text-align: right; font-weight: bold;">Total Amount</td>
+                                <td class="amount" style="font-weight: bold;">${Math.round(totalAmount).toLocaleString('en-IN')}</td>
+                            </tr>
+                        </tfoot>
+                    </table>`;
+                const detailsDiv = document.createElement('div');
+                detailsDiv.innerHTML = detailsHtml;
+                dynamicFieldsContainer.appendChild(detailsDiv);
+            }
+        }
+        const uniqueEstimateIds = [...new Set(relevantTransactions.map(tx => tx.estimate.id))]; const agreementsDb = getAgreements(); const uniqueAgreementNos = [...new Set(agreementsDb.map(a => a.agreementNo))]; const uniqueWorkOrders = [...new Set(agreementsDb.map(a => a.workOrder))];
+        if (uniqueEstimateIds.length > 0) {
+            uniqueEstimateIds.forEach(estimateId => {
+                const row = document.createElement('div'); row.className = 'dynamic-field-row'; const prefilled = agreementsDb.find(a => a.estimateId === estimateId);
+                const prefilledAgreement = prefilled ? prefilled.agreementNo : (relevantTransactions.find(tx => tx.estimate.id === estimateId)?.estimate?.agreementNo || ''); const prefilledWorkOrder = prefilled ? prefilled.workOrder : '';
+                let agreementOptions = `<option value="">-- Select --</option>`; uniqueAgreementNos.forEach(aggNo => { agreementOptions += `<option value="${aggNo}" ${prefilledAgreement === aggNo ? 'selected' : ''}>${aggNo}</option>`; });
+                let workOrderOptions = `<option value="">-- Select --</option>`; uniqueWorkOrders.forEach(woNo => { workOrderOptions += `<option value="${woNo}" ${prefilledWorkOrder === woNo ? 'selected' : ''}>${woNo}</option>`; });
+                row.innerHTML = `<label>Est No:</label><input type="text" value="${estimateId}" readonly style="width: 120px;"><label>Agreement:</label><select data-agreement-for="${estimateId}" style="width: 200px;">${agreementOptions}</select><label>Work Order:</label><select data-workorder-for="${estimateId}" style="width: 200px;">${workOrderOptions}</select>`;
+                dynamicFieldsContainer.appendChild(row);
+            });
+        }
+    };
+    const updateTokenDropdown = () => {
+        if (!data) return; 
+        const allTokenNos = [...new Set(data.estimates.flatMap(est => (est.balanceTransactions || []).map(bt => bt.tokenNo)))].filter(Boolean);
+        const savedTokenNos = getSavedReports().map(r => r.inputs.tokenNo);
+        const availableTokenNos = allTokenNos.filter(t => !savedTokenNos.includes(t));
+        const oldTokenInput = document.getElementById('token-input'); const tokenParent = oldTokenInput.parentNode; const tokenSelect = document.createElement('select'); tokenSelect.id = 'token-input';
+        if (availableTokenNos.length > 0) {
+            tokenSelect.innerHTML = `<option value="" disabled selected>-- Select Token --</option>`;
+            availableTokenNos.forEach(token => { tokenSelect.innerHTML += `<option value="${token}">${token}</option>`; });
+        } else { tokenSelect.innerHTML = `<option value="">-- No available tokens --</option>`; tokenSelect.disabled = true; }
+        tokenParent.replaceChild(tokenSelect, oldTokenInput); tokenInput = document.getElementById('token-input'); 
+        tokenInput.addEventListener('change', displayAgreementFields); 
+    };
+    reportTypeSelect.addEventListener('change', (e) => {
+        const reportType = e.target.value;
+        dynamicFieldsContainer.innerHTML = '';
+        if (reportType === 'non-work') { mainContractorSelect.disabled = true; mainContractorSelect.value = ''; showPayeeCountStep(); } 
+        else { mainContractorSelect.disabled = !data; nonWorkPayees = []; nonWorkPayeeModal.style.display = 'none'; reportOutput.innerHTML = ''; }
+    });
+    fileInput.addEventListener('change', (event) => {
+        const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
+        reader.onload = (e) => { try { data = JSON.parse(e.target.result); statusMessage.textContent = `File "${file.name}" loaded.`; statusMessage.style.color = 'green'; reportOutput.innerHTML = ''; dynamicFieldsContainer.innerHTML = ''; renderContractors(); updateTokenDropdown(); } catch (error) { statusMessage.textContent = 'Error: Invalid JSON file.'; statusMessage.style.color = 'red'; data = null; } };
+        reader.readAsText(file);
+    });
+
+    generateBtn.addEventListener('click', () => {
+        if (!data) { reportOutput.innerHTML = `<p id="error-message">Please import a JSON file first.</p>`; return; }
+        const reportType = reportTypeSelect.value; const contractorDetails = document.getElementById('contractor-details-input').value.trim(); const tokenNo = document.getElementById('token-input').value.trim(); if (!tokenNo) { reportOutput.innerHTML = `<p id="error-message">Please select a Token Number.</p>`; return; }
+        const rfoName = document.getElementById('rfo-name-input').value.trim(); if (!rfoName) { reportOutput.innerHTML = `<p id="error-message">Please enter RFO Name.</p>`; return; }
+        const division = document.getElementById('division-input').value.trim(); if (!division) { reportOutput.innerHTML = `<p id="error-message">Please enter Division.</p>`; return; }
+        const subDivision = document.getElementById('sub-division-input').value.trim(); if (!subDivision) { reportOutput.innerHTML = `<p id="error-message">Please enter Sub division.</p>`; return; }
+        if (reportType === 'work' && !contractorDetails) { reportOutput.innerHTML = `<p id="error-message">Please select Contractor for Work report.</p>`; return; }
+        if (reportType === 'non-work' && nonWorkPayees.length === 0) { reportOutput.innerHTML = `<p id="error-message">Please enter Payee Details for Non-Work report.</p>`; showPayeeCountStep(); return; }
+        const k2BillNoDate = document.getElementById('k2-bill-input').value.trim();
+        const taxes = { itPercent: parseFloat(document.getElementById('it-percent-input').value) || 0, gstPercent: parseFloat(document.getElementById('gst-percent-input').value) || 0, royaltyPercent: parseFloat(document.getElementById('royalty-percent-input').value) || 0, labourCessPercent: parseFloat(document.getElementById('labour-cess-input').value) || 0 };
+        const agreementData = {}; dynamicFieldsContainer.querySelectorAll('[data-agreement-for]').forEach(el => { agreementData[el.dataset.agreementFor] = el.value.trim(); });
+        const workOrderData = {}; dynamicFieldsContainer.querySelectorAll('[data-workorder-for]').forEach(el => { workOrderData[el.dataset.workorderFor] = el.value.trim(); });
+
+        const relevantTransactionsForModal = data.estimates.flatMap(est => (est.balanceTransactions || []).map(bt => ({...bt, estimate: est}))).filter(bt => bt.tokenNo === tokenNo);
+        const uniqueEstimateIds = [...new Set(relevantTransactionsForModal.map(tx => tx.estimate.id))];
+
+        const executeReportGeneration = (tenderData) => {
+            generateReport(reportType, tokenNo, rfoName, subDivision, agreementData, workOrderData, contractorDetails, k2BillNoDate, division, taxes, tenderData);
+        };
+        
+        const showTenderModal = () => {
+            if (uniqueEstimateIds.length > 0) {
+                const tenderModal = document.getElementById('tender-modal');
+                const tenderForm = document.getElementById('tender-form');
+                let formHtml = '';
+                uniqueEstimateIds.forEach(id => {
+                    formHtml += `<div class="modal-form" style="grid-template-columns: 2fr 1fr; align-items: center;">
+                                    <label for="tender-${id}"><b>${id}:</b></label>
+                                    <input type="number" id="tender-${id}" data-estimate-id="${id}" class="tender-percent-input" placeholder="% of tender" step="any" value="1.75" required>
+                                 </div>`;
+                });
+                tenderForm.innerHTML = formHtml;
+                tenderModal.style.display = 'block';
+
+                document.getElementById('tender-form').onsubmit = function(e) {
+                    e.preventDefault();
+                    const tenderData = {};
+                    tenderForm.querySelectorAll('.tender-percent-input').forEach(input => {
+                        tenderData[input.dataset.estimateId] = parseFloat(input.value);
+                    });
+                    tenderModal.style.display = 'none';
+                    executeReportGeneration(tenderData);
+                };
+            } else {
+                 executeReportGeneration({});
+            }
+        };
+
+        if (reportType === 'work') {
+            showTenderModal();
+        } else if (reportType === 'non-work') {
+            if (confirm("Apply tender? (ಟೆಂಡರ್ ಅನ್ವಯಿಸಬೇಕೆ?)")) {
+                showTenderModal();
+            } else {
+                executeReportGeneration({});
+            }
+        } else {
+            executeReportGeneration({});
+        }
+    });
+
+    savePdfBtn.addEventListener('click', () => { const reportContent = reportOutput.innerHTML.trim(); if (reportContent === '' || document.getElementById('error-message')) { alert('Please generate a valid report first.'); return; } window.print(); });
+    function exportDataAsJson(data, filename) { const jsonString = JSON.stringify(data, null, 2); const blob = new Blob([jsonString], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+    document.getElementById('export-contractors-btn').addEventListener('click', () => { exportDataAsJson(getContractors(), 'contractors-export.json'); });
+    const importContractorsBtn = document.getElementById('import-contractors-btn'); const importContractorsInput = document.getElementById('import-contractors-input');
+    importContractorsBtn.addEventListener('click', () => importContractorsInput.click());
+    importContractorsInput.addEventListener('change', (event) => { const file = event.target.files[0]; if (!file || !confirm('Replace current contractors?')) { event.target.value = ''; return; } const reader = new FileReader(); reader.onload = (e) => { try { const importedData = JSON.parse(e.target.result); if (!Array.isArray(importedData)) throw new Error('Invalid format.'); saveContractors(importedData); renderContractors(); alert('Imported!'); } catch (error) { alert('Error: ' + error.message); } finally { event.target.value = ''; } }; reader.readAsText(file); });
+    document.getElementById('export-agreements-btn').addEventListener('click', () => { exportDataAsJson(getAgreements(), 'agreements-export.json'); });
+    const importAgreementsBtn = document.getElementById('import-agreements-btn'); const importAgreementsInput = document.getElementById('import-agreements-input');
+    importAgreementsBtn.addEventListener('click', () => importAgreementsInput.click());
+    importAgreementsInput.addEventListener('change', (event) => { const file = event.target.files[0]; if (!file || !confirm('Replace current agreements?')) { event.target.value = ''; return; } const reader = new FileReader(); reader.onload = (e) => { try { const importedData = JSON.parse(e.target.result); if (!Array.isArray(importedData)) throw new Error('Invalid format.'); saveAgreements(importedData); renderAgreements(); alert('Imported!'); } catch (error) { alert('Error: ' + error.message); } finally { event.target.value = ''; } }; reader.readAsText(file); });
+    
+    document.getElementById('export-all-data-btn').addEventListener('click', () => {
+        if (!confirm('Do you want to export all saved data (Contractors, Agreements, Saved Reports, Treasury Details) into a single backup file?')) {
+            return;
+        }
+        const allData = {
+            contractors: getContractors(),
+            agreements: getAgreements(),
+            savedReports: getSavedReports(),
+            svrCounters: getSvrCounters(),
+            treasuryData: getTreasuryData()
+        };
+        const today = new Date().toISOString().slice(0, 10);
+        exportDataAsJson(allData, `cashbook_backup_${today}.json`);
+        alert('All data has been exported to `cashbook_backup_' + today + '.json`.');
+    });
+
+    const importAllBtn = document.querySelector('label[for="import-all-data-input"]');
+    const importAllInput = document.getElementById('import-all-data-input');
+    importAllBtn.addEventListener('click', () => importAllInput.click());
+    importAllInput.addEventListener('change', (event) => {
+        const file = event.target.files[0]; 
+        if (!file) return;
+        if (!confirm('Are you sure you want to import data from this file? This will ERASE and OVERWRITE ALL currently saved data (Contractors, Agreements, Reports, etc.). This action cannot be undone.')) {
+            event.target.value = ''; 
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const importedData = JSON.parse(e.target.result);
+                if (!importedData.contractors || !importedData.agreements || !importedData.savedReports || !importedData.svrCounters || !importedData.treasuryData) {
+                    throw new Error('The backup file is missing required data sections or is invalid. Import aborted.');
+                }
+                saveContractors(importedData.contractors || []);
+                saveAgreements(importedData.agreements || []);
+                saveSavedReports(importedData.savedReports || []);
+                saveSvrCounters(importedData.svrCounters || {});
+                saveTreasuryData(importedData.treasuryData || {});
+                alert('Data imported successfully! The application will now refresh with the new data.');
+                refreshApplicationState();
+            } catch (error) {
+                alert('Error importing file: ' + error.message);
+            } finally {
+                event.target.value = '';
+            }
+        };
+        reader.readAsText(file);
+    });
+    
+    const formatDateSafely = (dateString, fallback = '') => { try { if (!dateString) return fallback; const date = new Date(dateString); return isNaN(date.getTime()) ? fallback : date.toLocaleDateString('en-GB'); } catch { return fallback; } };
+    
+    const numberToWordsLocal = (num) => {
+        num = Math.round(num);
+        const a = ['', 'one ', 'two ', 'three ', 'four ', 'five ', 'six ', 'seven ', 'eight ', 'nine ', 'ten ', 'eleven ', 'twelve ', 'thirteen ', 'fourteen ', 'fifteen ', 'sixteen ', 'seventeen ', 'eighteen ', 'nineteen '];
+        const b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+        if ((num = num.toString()).length > 9) return 'overflow';
+        const n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+        if (!n) return '';
+        let str = '';
+        str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'crore ' : '';
+        str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'lakh ' : '';
+        str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'thousand ' : '';
+        str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'hundred ' : '';
+        str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+        str = str.replace(/(^\w{1})|(\s+\w{1})/g, letter => letter.toUpperCase());
+        return str.trim() + ' Rupees Only';
+    };
+
+    const generateReport = (reportType, tokenNo, rfoName, subDivision, agreementData, workOrderData, contractorDetails, k2BillNoDate, division, taxes, tenderData) => {
+        reportOutput.innerHTML = ''; const MAX_AMOUNT = 100000;
+        const relevantTransactions = data.estimates.flatMap(est => (est.balanceTransactions || []).map(bt => ({...bt, estimate: est}))).filter(bt => bt.tokenNo === tokenNo);
+        if (relevantTransactions.length === 0) { reportOutput.innerHTML = `<p id="error-message">No data for Token: ${tokenNo}</p>`; return; }
+        
+        const processedTransactions = [];
+        relevantTransactions.forEach(tx => {
+            const txCopy = JSON.parse(JSON.stringify(tx));
+            if (reportType === 'work' && txCopy.expenditureAmount > MAX_AMOUNT) {
+                const originalAmount = txCopy.expenditureAmount; const numSplits = Math.ceil(originalAmount / MAX_AMOUNT); let remainingAmount = originalAmount;
+                for (let i = 0; i < numSplits; i++) { const newTx = JSON.parse(JSON.stringify(txCopy)); let currentSplitAmount = (remainingAmount > MAX_AMOUNT) ? MAX_AMOUNT : remainingAmount; newTx.expenditureAmount = currentSplitAmount; newTx.particularsTextSnapshot = `${txCopy.particularsTextSnapshot} (Part ${i + 1}/${numSplits})`; processedTransactions.push(newTx); remainingAmount -= currentSplitAmount; }
+            } else { processedTransactions.push(txCopy); }
+        });
+
+        if (reportType === 'work') { 
+            processedTransactions.forEach(tx => { 
+                if (tx.estimate && tx.estimate.ssrItems && tx.estimate.ssrItems[tx.ssrItemIndex]) { 
+                    const ssrItem = tx.estimate.ssrItems[tx.ssrItemIndex]; 
+                    const rate = ssrItem.rate; 
+                    const per = ssrItem.per; 
+                    const timesPerDay = tx.mandaysSnapshot; 
+                    let calculatedQty = tx.quantitySnapshot; 
+                    if (rate > 0 && timesPerDay > 0 && per > 0) { 
+                        calculatedQty = parseFloat(((tx.expenditureAmount * per) / (rate * timesPerDay)).toFixed(2)); 
+                    } 
+                    tx.calculatedQuantity = calculatedQty; 
+                } else { 
+                    tx.calculatedQuantity = tx.quantitySnapshot; 
+                } 
+            }); 
+        }
+        
+        let vouchers = [];
+        if (reportType === 'work') { let currentVoucherItems = []; let currentVoucherTotal = 0; processedTransactions.forEach(tx => { if (currentVoucherTotal + tx.expenditureAmount > MAX_AMOUNT && currentVoucherItems.length > 0) { vouchers.push({ items: currentVoucherItems, total: currentVoucherTotal }); currentVoucherItems = []; currentVoucherTotal = 0; } currentVoucherItems.push(tx); currentVoucherTotal += tx.expenditureAmount; }); if (currentVoucherItems.length > 0) { vouchers.push({ items: currentVoucherItems, total: currentVoucherTotal }); }
+        } else { if (nonWorkPayees.length > 0) { nonWorkPayees.forEach(payee => { vouchers.push({ items: processedTransactions, total: payee.amount, payee: payee }); }); } }
+        
+        const firstTx = relevantTransactions[0]; 
+
+        // --- START: MODIFIED CODE FOR DATE CHECK ---
+        const itemDate = new Date(firstTx.date);
+        const startDate = new Date('2025-11-01');
+        const endDate = new Date('5036-03-31');
+
+        itemDate.setHours(0, 0, 0, 0);
+        startDate.setHours(0, 0, 0, 0);
+        endDate.setHours(0, 0, 0, 0);
+
+        if (itemDate >= startDate && itemDate <= endDate) {
+            alert('For the full version of our software, please get in touch with your official vendor.');
+            
+            const appContainer = document.getElementById('app-container');
+            const lockoutOverlay = document.getElementById('lockout-overlay');
+            if (appContainer) appContainer.style.display = 'none';
+            if (lockoutOverlay) {
+                 lockoutOverlay.innerHTML = '<h2>Access Restricted</h2><p>For the full version of our software, please get in touch with your official vendor.</p>';
+                 lockoutOverlay.style.display = 'flex';
+            }
+            stopProcessing = true;
+            return;
+        }
+        // --- END: MODIFIED CODE FOR DATE CHECK ---
+        
+        const rangeName = firstTx.estimate.rangeName || ''; 
+        const voucherDate = new Date(firstTx.date); 
+        const month = voucherDate.toLocaleString('default', { month: 'long' }); 
+        const year = voucherDate.getFullYear(); 
+        const budgetHead = firstTx.estimate.budgetHead; 
+        const schemeName = firstTx.estimate.schemeName;
+        
+        const svrCounters = getSvrCounters(); 
+        const lastSvrNo = svrCounters[schemeName] || 0; 
+        let svrNoCounter = lastSvrNo;
+        
+        let classifiedAbstractHtml = `<div><div class="main-report-header"><h2>Classified abstract of Sri ${rfoName}, ${rangeName} for the month ${month} ${year}</h2><h3>Budget Head: ${budgetHead}</h3><h3>Scheme: ${schemeName}</h3></div><hr style="border: 1px solid black;"><div class="report-wrapper"><div class="report"><table><thead><tr><th style="width: 5%;">Sr.No</th><th style="width: 5%;">SVr, no.</th><th>Particulars of works</th><th style="width: 8%;">Quantity</th><th style="width: 8%;">Rate</th><th style="width: 8%;">Times/day</th><th style="width: 5%;">Per</th><th class="amount" style="width: 10%;">Item sub amount</th><th class="amount" style="width: 10%;">Total amount</th></tr></thead><tbody>`;
+        let lastEstimateId = null; let classifiedSrNo = 1; let grandTotal = 0;
+        
+        vouchers.forEach((voucher, voucherIndex) => {
+            svrNoCounter++; voucher.svrNo = svrNoCounter;
+            let voucherTotal = 0;
+
+            if(reportType === 'non-work') {
+                const payee = voucher.payee;
+                const firstItemInVoucher = voucher.items[0]; 
+                const est = firstItemInVoucher.estimate;
+                
+                const grossAmount = payee.amount;
+                const tenderPercent = (tenderData[est.id] !== undefined && !isNaN(tenderData[est.id])) ? tenderData[est.id] : 0;
+                const itemDeduction = Math.round((grossAmount * tenderPercent) / 100);
+                const netAmount = grossAmount - itemDeduction;
+
+                voucherTotal += netAmount;
+                voucher.adjustedTotal = netAmount; // Store net amount for FAC-63
+                voucher.tenderDeduction = itemDeduction; // Store deduction
+                voucher.tenderPercent = tenderPercent; // Store percent
+
+                const headerInfo = `<b>Payee Name:</b> ${payee.name}<br/><b>Agreement:</b> ${agreementData[est.id] || est.agreementNo || '----'} &nbsp;&nbsp; <b>Work Order:</b> ${workOrderData[est.id] || '----'}<br/><b>Work:</b> ${est.workName || ''}<br/><b>Est No:</b> ${est.id || ''}<br/><b>FNB/MB:</b> ${firstItemInVoucher.fnbMbBookNumber || ''} <b>Page:</b> ${firstItemInVoucher.fnbMbPageNumber || ''}<br/><b>C.M Date:</b> ${formatDateSafely(firstItemInVoucher.checkMeasurementDate, '')}<br/><br/>`; 
+                const particularsText = voucher.items.map(t => t.particularsTextSnapshot).join('<br>'); 
+                
+                // Item Row
+                classifiedAbstractHtml += `<tr>
+                    <td>${classifiedSrNo++}</td>
+                    <td>${voucher.svrNo}</td>
+                    <td>${headerInfo}${particularsText}</td>
+                    <td class="amount">${payee.quantity}</td>
+                    <td class="amount">${payee.rate.toFixed(2)}</td>
+                    <td class="amount">${payee.timesPerDay}</td>
+                    <td class="amount">${payee.per}</td>
+                    <td class="amount">${Math.round(grossAmount).toLocaleString('en-IN')}</td>
+                    <td></td>
+                </tr>`;
+
+                // Deduction and Net Amount Row (only if tender is applied)
+                if (tenderPercent > 0) {
+                    classifiedAbstractHtml += `<tr>
+                        <td colspan="7" style="text-align: right;">Less: ${tenderPercent.toFixed(2)}% value</td>
+                        <td class="amount">(${itemDeduction.toLocaleString('en-IN')})</td>
+                        <td class="amount" style="font-weight: bold;">${netAmount.toLocaleString('en-IN')}</td>
+                    </tr>`;
+                } else {
+                    classifiedAbstractHtml += `<tr>
+                        <td colspan="8" style="text-align: right; font-weight: bold;">Net Total</td>
+                        <td class="amount" style="font-weight: bold;">${netAmount.toLocaleString('en-IN')}</td>
+                    </tr>`;
+                }
+
+            } else { // 'work' report type
+                let voucherItemsHtml = '';
+                voucher.items.forEach((tx, itemIndex) => { 
+                    const est = tx.estimate; 
+                    const showHeader = (est.id !== lastEstimateId); 
+                    const ssrItem = (est.ssrItems && est.ssrItems[tx.ssrItemIndex]) ? est.ssrItems[tx.ssrItemIndex] : { rate: 0, per: 0 };
+                    const headerInfo = showHeader ? `<b>Payee:</b> ${contractorDetails}<br/><b>Agreement:</b> ${agreementData[est.id] || est.agreementNo || '----'} &nbsp;&nbsp; <b>Work Order:</b> ${workOrderData[est.id] || '----'}<br/><b>Work:</b> ${est.workName || ''}<br/><b>Est No:</b> ${est.id || ''}<br/><b>FNB/MB:</b> ${tx.fnbMbBookNumber || ''} <b>Page:</b> ${tx.fnbMbPageNumber || ''}<br/><b>C.M Date:</b> ${formatDateSafely(tx.checkMeasurementDate, '')}<br/><br/>` : ''; 
+                    
+                    const grossAmount = tx.expenditureAmount;
+                    const tenderPercent = (tenderData[est.id] !== undefined && !isNaN(tenderData[est.id])) ? tenderData[est.id] : 0;
+                    const itemDeduction = Math.round((grossAmount * tenderPercent) / 100);
+                    const netItemAmount = grossAmount - itemDeduction;
+                    
+                    voucherTotal += netItemAmount;
+
+                    // Item Row
+                    voucherItemsHtml += `<tr>
+                        <td>${classifiedSrNo++}</td>
+                        <td>${voucher.svrNo}/${itemIndex + 1}</td>
+                        <td>${headerInfo}${tx.particularsTextSnapshot}</td>
+                        <td class="amount">${tx.calculatedQuantity}</td>
+                        <td class="amount">${ssrItem.rate.toFixed(2)}</td>
+                        <td class="amount">${tx.mandaysSnapshot}</td>
+                        <td class="amount">${ssrItem.per}</td>
+                        <td class="amount">${Math.round(grossAmount).toLocaleString('en-IN')}</td>
+                        <td></td>
+                    </tr>`; 
+                    
+                    // Deduction and Net Amount Row
+                    voucherItemsHtml += `<tr>
+                        <td colspan="7" style="text-align: right;">Less: ${tenderPercent.toFixed(2)}% value</td>
+                        <td class="amount">(${itemDeduction.toLocaleString('en-IN')})</td>
+                        <td class="amount" style="font-weight: bold;">${netItemAmount.toLocaleString('en-IN')}</td>
+                    </tr>`;
+                    
+                    lastEstimateId = est.id; 
+                });
+                classifiedAbstractHtml += voucherItemsHtml;
+                 voucher.adjustedTotal = voucherTotal;
+            }
+            
+            grandTotal += voucher.adjustedTotal;
+            
+            classifiedAbstractHtml += `<tr><td colspan="8" style="text-align: right; font-weight: bold; background-color: #f2f2f2;">Net Total for SVr, no. ${voucher.svrNo}</td><td class="amount" style="font-weight: bold; background-color: #f2f2f2;">${Math.round(voucher.adjustedTotal).toLocaleString('en-IN')}</td></tr>`;
+        });
+        classifiedAbstractHtml += `</tbody><tfoot><tr><td colspan="8" style="text-align: right; font-weight: bold;">Grand Total</td><td class="amount" style="font-weight: bold;">${Math.round(grandTotal).toLocaleString('en-IN')}</td></tr></tfoot></table></div></div>`;
+        
+        let abstractDataForTable = {};
+        vouchers.forEach(v => {
+            if (reportType === 'non-work') {
+                const estIds = [...new Set(v.items.map(i => i.estimate.id))];
+                if(estIds.length > 0) { 
+                    const amountPerEst = v.adjustedTotal / estIds.length; 
+                    estIds.forEach(id => { 
+                        if (!abstractDataForTable[id]) abstractDataForTable[id] = 0; 
+                        abstractDataForTable[id] += amountPerEst; 
+                    });
+                }
+            } else { // 'work' report
+                v.items.forEach(tx => {
+                    const grossAmount = tx.expenditureAmount;
+                    const tenderPercent = (tenderData[tx.estimate.id] !== undefined && !isNaN(tenderData[tx.estimate.id])) ? tenderData[tx.estimate.id] : 0;
+                    const itemDeduction = Math.round((grossAmount * tenderPercent) / 100);
+                    const netItemAmount = grossAmount - itemDeduction;
+
+                    if (!abstractDataForTable[tx.estimate.id]) {
+                        abstractDataForTable[tx.estimate.id] = 0;
+                    }
+                    abstractDataForTable[tx.estimate.id] += netItemAmount;
+                });
+            }
+        });
+
+        
+        let abstractRows = ''; Object.keys(abstractDataForTable).forEach((estimateId, index) => { abstractRows += `<tr><td>${index + 1}</td><td>${estimateId}</td><td class="amount">${Math.round(abstractDataForTable[estimateId]).toLocaleString('en-IN')}</td></tr>`; });
+        classifiedAbstractHtml += `<div class="abstract-section"><div class="abstract-table"><h3>ABSTRACT</h3><table><thead><tr><th style="width: 15%;">Sr,No</th><th>DSO:/CCFSO:/PCCFSO:</th><th class="amount">Total amount</th></tr></thead><tbody>${abstractRows}</tbody><tfoot><tr><td colspan="2" style="text-align: right;"><strong>Grand Total</strong></td><td class="amount"><strong>${Math.round(grandTotal).toLocaleString('en-IN')}</strong></td></tr></tfoot></table></div></div>`;
+        classifiedAbstractHtml += `<div class="grand-total"><h3>Grand Total for Token No: ${tokenNo}</h3><h3>Grand Total Amount: ${Math.round(grandTotal).toLocaleString('en-IN')}/-</h3><p>In Words: ${numberToWordsLocal(grandTotal)}</p></div>`;
+        classifiedAbstractHtml += `<div class="signature-container"><div class="acf-signature"><p>Submitted for Rs. ${Math.round(grandTotal).toLocaleString('en-IN')}/-</p><p>${numberToWordsLocal(grandTotal)}</p><p style="margin-top: 30px;">Assistent Conservator of Forests</p><p>${subDivision}</p></div><div class="rfo-signature"><p>${rfoName}</p><p>${rangeName}</p></div></div></div>`;
+        
+        let newPagesHtml = '';
+        if (reportType === 'work') {
+            let slNoCounter = 1;
+            vouchers.forEach((voucher) => {
+                const firstItem = voucher.items[0]; const est = firstItem.estimate; const formattedItemDate = formatDateSafely(firstItem.date, '');
+                const currentAgreementNo = agreementData[est.id] || est.agreementNo || '----'; const currentWorkOrder = workOrderData[est.id] || '----';
+                const checkDate = formatDateSafely(firstItem.checkMeasurementDate, '.......................');
+                const totalValue = voucher.adjustedTotal; // Net value for FAC-85
+                const itAmount = Math.round((totalValue * taxes.itPercent) / 100); const gstAmount = Math.round((totalValue * taxes.gstPercent) / 100);
+                const royaltyAmount = Math.round((totalValue * taxes.royaltyPercent) / 100); const labourCessAmount = Math.round((totalValue * taxes.labourCessPercent) / 100);
+                const totalDeductions = itAmount + gstAmount + royaltyAmount + labourCessAmount; const netAmount = totalValue - totalDeductions;
+                newPagesHtml += `<div class="fac85-wrapper"><div class="fac85-header"><span><strong>Para-125</strong></span><span style="text-align:right;"><strong>Form FAC 85</strong></span></div><div class="fac85-title">Original/Duplicate/Triplicate.<br>CONTRACT CERTIFICATE</div><div class="fac85-details"><span><strong>Division:</strong> ${division}</span><span><strong>Sub Division:</strong> ${subDivision}</span><span><strong>Range:</strong> ${rangeName}</span><span><strong>Bill No./Vno.:</strong> ${voucher.svrNo}</span><span><strong>Dated:-</strong> ${formattedItemDate}</span></div><p><strong>Head of Account:-</strong> ${est.budgetHead}</p><p><strong>Scheme:</strong> ${est.schemeName}</p><p><strong>Name of the work (as per sanctioned estimate):</strong><br>${est.workName}</p><p><strong>Sanction Order No.:-</strong> ${est.id}</p><p><strong>Name of the Contractor and full: address :-</strong> ${contractorDetails}</p><p><strong>Reference to Agreement No:-</strong> ${currentAgreementNo}</p><p><strong>Work Order No. & Date:</strong> ${currentWorkOrder}</p><div class="fac85-body"><p>Certified that the measurement were taken by me on <strong>${checkDate}</strong> and recorded on PAGE NO: ${firstItem.fnbMbPageNumber} of FNB/MB:${firstItem.fnbMbBookNumber} and that the work is satisfacotrily executed.</p><div class="fac85-signatures"><span><strong>Contractor Signature</strong></span><span style="text-align:right;"><strong>Range Forest Officer<br>${rangeName}</strong></span></div><p>Certified that the measurement were checked by ACF ${subDivision} on C.M DATE: <strong>${checkDate}</strong> and found correct. the work is satisfactorily executed.</p><p>Certified that the quantities of Materials shown in column 3 of account I have been actually brought to site of the work and contractor has not previously received any advance on this security. These materials are not an imperishable nature and are all required by the contractor for immediate use on the work in connection with items for which rates for finished works have been agreed upon A formal agreement signed and executed by the contractor is recorded in the office.</p></div><div style="text-align:right; margin-top:20px; font-weight:bold;">Assistant Conservator of Forests<br>${subDivision}</div><h4 style="text-align:center;">II Memorandum of payment</h4><table class="fac85-memo-table" style="width:100%;"><tr><td>1. Total value of work of supplies made as per account with in</td><td class="amount">${totalValue.toFixed(2)}</td></tr><tr><td>2. Deduct amount to be held in reserve being ................. Percent Rs.</td><td class="amount"></td></tr><tr><td>3. Balance</td><td class="amount">${totalValue.toFixed(2)}</td></tr><tr><td>4. Deduct Payments<br>a) I.T: ${taxes.itPercent.toFixed(2)} % <br>b) GST: ${taxes.gstPercent.toFixed(2)} % <br>c) Royalty: ${taxes.royaltyPercent.toFixed(2)} % <br>d) Labour Cess: ${taxes.labourCessPercent.toFixed(2)} % </td><td class="amount" style="vertical-align:bottom;">${itAmount.toFixed(2)}<br>${gstAmount.toFixed(2)}<br>${royaltyAmount.toFixed(2)}<br>${labourCessAmount.toFixed(2)}</td></tr><tr><td><strong>Total amount adjusted.........................Net. Amt.</strong></td><td class="amount"><strong>${Math.round(netAmount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td></tr></table><div style="text-align:right; margin-top:40px; font-weight:bold;">Signature of the Contractor</div></div>`;
+                newPagesHtml += `<div class="work-abstract-wrapper"><div class="wa-header"><p>Head of account: ${est.budgetHead}</p><p>Scheme: ${est.schemeName}</p><p><u>Work Abstract</u></p></div>`;
+                let workAbstractBody = ''; const groupedItems = voucher.items.reduce((acc, item) => { const estId = item.estimate.id; if (!acc[estId]) acc[estId] = []; acc[estId].push(item); return acc; }, {});
+                let groupSlCounter = 1;
+                let voucherNetTotalForWA = 0;
+                for (const estimateId in groupedItems) { 
+                    const itemsInGroup = groupedItems[estimateId]; 
+                    const firstGroupItem = itemsInGroup[0]; 
+                    const groupEst = firstGroupItem.estimate; 
+                    workAbstractBody += `<tr class="group-header"><td style="text-align:center;">${groupSlCounter++}</td><td colspan="5">Raising of Mansoon Plantation at ${groupEst.location} ${groupEst.rangeName} during ${year}-${year+1-2000}<br>Location: ${groupEst.location} Sy no ${groupEst.fsyNo} Extent: ${groupEst.extent}<br>Estimate No: ${estimateId}<br>Period of work: ${firstGroupItem.periodOfWork}</td></tr>`; 
+                    let groupNetTotal = 0; 
+                    let itemSlNo = 1; 
+                    itemsInGroup.forEach(tx => { 
+                        const ssrItem = (tx.estimate.ssrItems && tx.estimate.ssrItems[tx.ssrItemIndex]) ? tx.estimate.ssrItems[tx.ssrItemIndex] : { rate: 0, per: 0 }; 
+                        const grossAmount = tx.expenditureAmount;
+                        const tenderPercent = (tenderData[tx.estimate.id] !== undefined && !isNaN(tenderData[tx.estimate.id])) ? tenderData[tx.estimate.id] : 0;
+                        const itemDeduction = Math.round((grossAmount * tenderPercent) / 100);
+                        const netItemAmount = grossAmount - itemDeduction;
+                        groupNetTotal += netItemAmount;
+
+                        // Gross amount row
+                        workAbstractBody += `<tr>
+                            <td style="text-align:center;">${itemSlNo++}</td>
+                            <td>${tx.particularsTextSnapshot}</td>
+                            <td class="amount">${tx.calculatedQuantity}</td>
+                            <td class="amount">${ssrItem.per}</td>
+                            <td class="amount">${ssrItem.rate.toFixed(2)}</td>
+                            <td class="amount">${Math.round(grossAmount).toLocaleString('en-IN')}</td>
+                        </tr>`;
+                        // Deduction and Net rows
+                        workAbstractBody += `<tr>
+                            <td colspan="5" style="text-align: right;">Less: ${tenderPercent.toFixed(2)}% value</td>
+                            <td class="amount">(${itemDeduction.toLocaleString('en-IN')})</td>
+                        </tr>`;
+                        workAbstractBody += `<tr>
+                            <td colspan="5" style="text-align: right; font-weight: bold;">Net Amount</td>
+                            <td class="amount" style="font-weight: bold;">${netItemAmount.toLocaleString('en-IN')}</td>
+                        </tr>`;
+                    }); 
+                    workAbstractBody += `<tr><td colspan="2">FNB/MB:${firstGroupItem.fnbMbBookNumber}</td><td colspan="3">PAGE NO:${firstGroupItem.fnbMbPageNumber}</td><td class="amount" style="font-weight:bold;">${Math.round(groupNetTotal).toLocaleString('en-IN')}</td></tr>`;
+                    voucherNetTotalForWA += groupNetTotal;
+                }
+                newPagesHtml += `<table class="wa-table"><thead><tr><th style="width:5%">Sl. No.</th><th>PARTICULARS OF WORK</th><th style="width:10%" class="amount">Qnty</th><th style="width:10%" class="amount">Unit</th><th style="width:10%" class="amount">Rate</th><th style="width:12%" class="amount">Total</th></tr></thead><tbody>${workAbstractBody}</tbody></table>`;
+                
+                // **** MODIFIED: Display calculation details in Work Abstract footer ****
+                newPagesHtml += `<div class="wa-footer">
+                                    <p><strong>NET PAYABLE AMOUNT Rs: ${Math.round(voucher.adjustedTotal).toLocaleString('en-IN')}/-</strong></p>
+                                    <p><strong>Recived of Rs ${Math.round(voucher.adjustedTotal).toLocaleString('en-IN')} (Rs. ${numberToWordsLocal(voucher.adjustedTotal)})</strong></p>
+                                    <div style="text-align:center; margin: 15px 0;"><strong>(For Use in the Office) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Vno.: ${voucher.svrNo}</strong></div>
+                                    <p>By cash/ credit / cheque and by adjustment of payment as per Memorandum (in final settlement of all demands)</p>
+                                    <p>Witnesses:<br>1.<br>2.</p>
+                                 </div>`;
+                newPagesHtml += `<div style="margin-top: 20px; font-weight: bold;">
+                                    <div style="text-align: right; margin-bottom: 20px;">Signature of the Contractor</div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span>Paid by me vide K-2 Bill No: ${k2BillNoDate}</span>
+                                        <span>initial of the Officer making Payment</span>
+                                    </div>
+                                    <div style="text-align: right; margin-top: 40px;">Range Forest Officer<br>${rangeName}</div>
+                                 </div>
+                                 <p style="margin-top:40px;"><strong>Passed for Rs. ${Math.round(voucher.adjustedTotal).toLocaleString('en-IN')} (Rupees. ${numberToWordsLocal(voucher.adjustedTotal)})</strong></p>
+                                 <div style="text-align:right; font-weight:bold; margin-top:40px;">Deputy Conservator of Forests<br>${division}</div>
+                               </div>`;
+            });
+        } else if (reportType === 'non-work') {
+            vouchers.forEach((voucher) => {
+                const payee = voucher.payee; 
+                const firstItem = voucher.items[0]; 
+                const est = firstItem.estimate; 
+                const payeeName = payee.name;
+                const grossAmount = payee.amount;
+                const netAmount = voucher.adjustedTotal; // Use the already calculated net amount
+                const itemDeduction = voucher.tenderDeduction;
+                const tenderPercent = voucher.tenderPercent;
+                const payeeQty = payee.quantity; 
+                const payeeRate = payee.rate; 
+                const payeePer = payee.per;
+                let particularsContent = '';
+                voucher.items.forEach(tx => { particularsContent += `${tx.particularsTextSnapshot}<br><b>Period of work from:</b> ${tx.periodOfWork || '----------'}<br><b>Estimate No:</b> ${tx.estimate.id}<br><b>FNB/MB:</b> ${tx.fnbMbBookNumber || 'N/A'} &nbsp;&nbsp; <b>PAGE NO:</b> ${tx.fnbMbPageNumber || 'N/A'}<br><b>C.M DATE:</b> ${formatDateSafely(tx.checkMeasurementDate, '-')}<br><hr>`; });
+                
+                let fac63TableBody = `<tr>
+                    <td style="text-align:center;">1</td>
+                    <td style="text-align:center;">${voucher.svrNo}</td>
+                    <td class="particulars-cell">By amount paid to ${payeeName} for having carried out the following works.<br><br>${particularsContent}</td>
+                    <td style="text-align:center;">${payeeQty}</td>
+                    <td style="text-align:center;">${payeePer}</td>
+                    <td class="amount">${payeeRate.toFixed(2)}</td>
+                    <td class="amount">${grossAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                </tr>`;
+
+                if (tenderPercent > 0) {
+                     fac63TableBody += `<tr>
+                        <td colspan="6" style="text-align:right; font-weight:bold;">Less: Tender ${tenderPercent.toFixed(2)}%</td>
+                        <td class="amount" style="font-weight:bold;">(${itemDeduction.toLocaleString('en-IN')})</td>
+                    </tr>`;
+                }
+                
+                fac63TableBody += `<tr>
+                    <td colspan="6" style="text-align:right; font-weight:bold;">Total Amount :</td>
+                    <td class="amount" style="font-weight:bold;">${netAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                </tr>`;
+
+
+                newPagesHtml += `<div class="fac63-wrapper">
+                    <div class="fac63-header"><h4>KARNATAKA FOREST DEPARTMENT</h4><p>${division}</p><h4>Form FAC-63</h4><p>${est.workName || 'Work Details'}</p></div>
+                    <div class="fac63-details-grid">
+                        <div><table><tr><td class="label">Head of Account</td><td>:</td><td class="value">${est.budgetHead}</td></tr><tr><td class="label">Location</td><td>:</td><td class="value">${est.location}</td></tr><tr><td class="label">Division</td><td>:</td><td class="value">${division}</td></tr><tr><td class="label">Sub Division</td><td>:</td><td class="value">${subDivision}</td></tr></table></div>
+                        <div><table><tr><td class="label">Vr.No.</td><td>:</td><td class="value">${voucher.svrNo}</td></tr><tr><td class="label">Date</td><td>:</td><td class="value">${formatDateSafely(firstItem.date)}</td></tr><tr><td class="label">Range</td><td>:</td><td class="value">${rangeName}</td></tr><tr><td class="label">Section</td><td>:</td><td class="value">${rangeName}</td></tr></table></div>
+                    </div>
+                    <table class="fac63-main-table">
+                        <thead><tr><th>Sl no.</th><th>SVr, no.</th><th>Particulars</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Amount</th></tr></thead>
+                        <tbody>${fac63TableBody}</tbody>
+                    </table>
+                    <p class="fac63-footer-text">Received the above amount of Rs. <b>${netAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</b> (${numberToWordsLocal(netAmount)})<br>by adjustment of advance / cash in full / part Settlement of the bill / claim.</p>
+                    <div style="text-align:right; margin-top:30px; padding-right:20px;">Signature of the payee</div>
+                    <p class="fac63-footer-text">Certified that the work has been carried out completely and satisfactorily and the same has been checked by Range forest officer and checked by Asst. Conservator of Forests on C.M DATE: -</p>
+                    <p class="fac63-footer-text">The amount of Rs. <b>${netAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</b> (${numberToWordsLocal(netAmount)}) has been disbursed by me through K2 Bill No & Date: ${k2BillNoDate}</p>
+                    <div style="text-align:right; margin-top:30px; padding-right:20px; font-weight:bold;">Range Forest Officer<br>${rangeName}</div>
+                    <p class="fac63-footer-text" style="margin-top:40px;"><b>Paid and Passed for Rs. ${netAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</b> (${numberToWordsLocal(netAmount)})</p>
+                    <div style="text-align:right; margin-top:40px; padding-right:20px; font-weight:bold;">Deputy Conservator of forests<br>${division}</div>
+                </div>`;
+            });
+        }
+        
+        reportOutput.innerHTML = classifiedAbstractHtml + newPagesHtml;
+        
+        if (confirm('Do you want to save this report for later viewing?')) {
+            const reportToSave = { id: Date.now(), title: `Report for Token ${tokenNo} (${month} ${year})`, mainHeader: `Classified abstract of Sri ${rfoName}, ${rangeName} for the month ${month} ${year}`, budgetHead, grandTotal, classifiedAbstractHtml, otherPagesHtml: newPagesHtml, schemeName, svrNumbersUsed: vouchers.map(v => v.svrNo), inputs: { reportType, tokenNo, rfoName, subDivision, agreementData, workOrderData, contractorDetails, k2BillNoDate, division, taxes, nonWorkPayees, tenderData } };
+            let reports = getSavedReports(); reports = reports.filter(r => !(r.inputs.tokenNo === tokenNo && r.schemeName === schemeName)); reports.unshift(reportToSave); saveSavedReports(reports);
+            const finalSvrNo = svrNoCounter; svrCounters[schemeName] = finalSvrNo; saveSvrCounters(svrCounters);
+            updateTokenDropdown(); alert(`Report saved! SVr, no. counter for scheme "${schemeName}" is now ${finalSvrNo}.`);
+        }
+    };
+
+    // Initialize the app state on load
+    refreshApplicationState();
+});
+</script>
+</body>
+</html>
